@@ -18,7 +18,11 @@ use crate::app::WhatsAppApp;
 /// Linux desktop that decorates its windows all answer `Server`.
 pub fn title_bar_height(window: &Window) -> Pixels {
     match window.window_decorations() {
-        Decorations::Client { .. } if !window.is_fullscreen() => TITLE_BAR_HEIGHT,
+        // Never more than the window has: what is left below is a size, and a
+        // negative one would scroll a page backwards.
+        Decorations::Client { .. } if !window.is_fullscreen() => {
+            TITLE_BAR_HEIGHT.min(window.viewport_size().height)
+        }
         _ => px(0.),
     }
 }
